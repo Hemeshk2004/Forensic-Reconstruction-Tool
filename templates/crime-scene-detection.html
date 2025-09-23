@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Scene Boundary Detectool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        .glass {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 0, 0.1);
+        }
+        
+        .glass-button {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-button:hover {
+            background: rgba(139, 0, 0, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 0 rgba(255, 0, 0, 0.4);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+        
+        .animated-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .animated-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .animated-button:hover::before {
+            left: 100%;
+        }
+        
+        .animated-button:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 60px 0 rgba(255, 0, 0, 0.6);
+        }
+        
+        .pulse-icon {
+            animation: iconPulse 2s infinite;
+        }
+        
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .bg-gradient-dark {
+            background: linear-gradient(135deg, #000000 0%, #1a0000 25%, #330000 50%, #1a0000 75%, #000000 100%);
+            min-height: 100vh;
+        }
+        
+        .slide-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .slide-menu.open {
+            transform: translateX(0);
+        }
+        
+        .dropdown {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .blood-glow {
+            text-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+        }
+        
+        .file-upload-area {
+            border: 2px dashed rgba(220, 38, 38, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: rgba(220, 38, 38, 0.6);
+            background: rgba(220, 38, 38, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: rgba(220, 38, 38, 0.8);
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .detection-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .image-container:hover .detection-overlay {
+            opacity: 1;
+        }
+
+        .detection-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(255, 0, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .pdf-generating {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .pdf-progress {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(220, 38, 38, 0.5);
+            text-align: center;
+            min-width: 300px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark overflow-x-hidden">
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-70 z-40 hidden transition-opacity duration-300"></div>
+    
+    <div id="pdfGenerating" class="pdf-generating hidden">
+        <div class="pdf-progress">
+            <div class="mb-4">
+                <i class="fas fa-file-pdf text-4xl text-red-400 pulse-icon"></i>
+            </div>
+            <h3 class="text-xl font-bold text-red-100 mb-2">Generating PDF Report</h3>
+            <p class="text-red-300 mb-4">Please wait while we create your report...</p>
+            <div class="flex items-center justify-center space-x-2">
+                <i class="fas fa-spinner fa-spin text-red-400"></i>
+                <span class="text-red-200">Processing...</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="fixed top-6 left-6 z-50">
+        <button id="hamburgerBtn" class="glass-button animated-button w-12 h-12 rounded-full flex items-center justify-center text-red-400 hover:text-red-300">
+            <i class="fas fa-bars text-lg pulse-icon"></i>
+        </button>
+    </div>
+    
+    <div class="fixed top-6 right-6 z-50 relative">
+        <button id="profileBtn" class="glass-button animated-button w-12 h-12 rounded-full flex items-center justify-center overflow-hidden border-red-500">
+            <img src="https://ui-avatars.com/api/?name=Hemesh+K&background=dc2626&color=fff" 
+                 alt="Profile" class="w-full h-full object-cover">
+        </button>
+        
+        <div id="profileDropdown" class="dropdown absolute right-0 top-14 w-48">
+            <div class="glass rounded-2xl p-4 text-red-200">
+                <div class="flex items-center space-x-3 pb-3 border-b border-red-500 border-opacity-30">
+                    <img src="https://ui-avatars.com/api/?name=Hemesh+K&background=dc2626&color=fff" 
+                         alt="Profile" class="w-10 h-10 rounded-full border border-red-500">
+                    <div>
+                        <div class="font-semibold text-sm text-red-100">Hemesh K</div>
+                        <div class="text-xs text-red-300">Forensic Analyst</div>
+                    </div>
+                </div>
+                <div class="pt-3 space-y-2">
+                    <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-red-900 hover:bg-opacity-30 transition-colors">
+                        <i class="fas fa-cog text-sm text-red-400"></i>
+                        <span class="text-sm">Profile Settings</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-red-900 hover:bg-opacity-30 transition-colors">
+                        <i class="fas fa-sign-out-alt text-sm text-red-400"></i>
+                        <span class="text-sm">Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <nav class="fixed top-9 left-1/2 transform -translate-x-1/2 z-30">
+        <div class="glass rounded-full px-8 py-3">
+            <div class="flex space-x-8 text-red-300">
+                <a href="#" class="hover:text-red-100 transition-colors duration-300 font-medium">Home</a>
+                <a href="#" class="hover:text-red-100 transition-colors duration-300 font-medium">Products</a>
+                <a href="#" class="hover:text-red-100 transition-colors duration-300 font-medium">About Us</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div id="slideMenu" class="slide-menu fixed top-0 left-0 w-80 h-full z-50 p-6">
+        <div class="glass rounded-3xl h-full p-6 border-red-500">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-red-100 text-xl font-bold blood-glow">Menu</h3>
+                <button id="closeMenu" class="text-red-400 hover:text-red-300 transition-colors animated-button">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-home text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Home</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-flask text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Blood Analysis</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl bg-red-900 bg-opacity-30 transition-all duration-300 text-red-100 transform translateX-2">
+                    <i class="fas fa-crosshairs text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Crime Scene Detection</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-database text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Evidence Database</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-chart-line text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Reports & Analytics</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-cog text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Profile Settings</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="flex items-center justify-center min-h-screen p-6 pt-28">
+        <div class="w-full max-w-6xl">
+            <div class="text-center mb-12">
+                <h1 class="text-3xl md:text-5xl font-bold text-red-100 mb-4 blood-glow">
+                    Crime Scene Boundary Detection
+                </h1>
+                <p class="text-red-300 text-lg">AI-powered YOLO detection for crime scene evidence mapping</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="glass rounded-3xl p-8">
+                    <h2 class="text-2xl font-bold text-red-100 mb-6 text-center">Upload Crime Scene Image</h2>
+                    
+                    <form id="detectionForm" class="space-y-6">
+                        <div class="file-upload-area rounded-2xl p-8 text-center">
+                            <div class="mb-4">
+                                <i class="fas fa-crosshairs text-4xl text-red-400"></i>
+                            </div>
+                            <label for="fileInput" class="cursor-pointer">
+                                <span class="text-red-100 font-semibold">Choose Crime Scene Image</span>
+                                <p class="text-red-300 text-sm mt-2">Or drag and drop here</p>
+                                <input type="file" id="fileInput" name="file" accept="image/*" required class="hidden">
+                            </label>
+                            <div id="fileName" class="mt-3 text-red-200 text-sm"></div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-red-100">Detection Settings</h3>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="glass rounded-xl p-4">
+                                    <label class="block text-red-300 text-sm mb-2">Confidence Threshold</label>
+                                    <select name="confidence" id="confidenceSelect" class="w-full bg-black bg-opacity-50 text-red-200 rounded-lg p-2 border border-red-500 border-opacity-30">
+                                        <option value="0.3">Low (0.3)</option>
+                                        <option value="0.5" selected>Medium (0.5)</option>
+                                        <option value="0.7">High (0.7)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="glass rounded-xl p-4">
+                                    <label class="block text-red-300 text-sm mb-2">Detection Mode</label>
+                                    <select name="mode" id="modeSelect" class="w-full bg-black bg-opacity-50 text-red-200 rounded-lg p-2 border border-red-500 border-opacity-30">
+                                        <option value="standard">Standard Detection</option>
+                                        <option value="enhanced">Enhanced Analysis</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="detectBtn" class="glass-button animated-button w-full py-4 rounded-xl text-lg font-bold text-red-100 hover:text-red-300 transition">
+                            <i class="fas fa-search mr-2"></i>
+                            <span>Detect Boundaries</span>
+                        </button>
+                    </form>
+
+                    <div id="loadingIndicator" class="mt-8 hidden text-center">
+                        <div class="inline-flex items-center space-x-3 glass rounded-full px-6 py-3">
+                            <i class="fas fa-spinner fa-spin text-red-400"></i>
+                            <span class="text-red-200">Processing image...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div id="resultSection" class="glass rounded-3xl p-8 hidden">
+                        <h3 class="text-2xl font-bold text-red-100 mb-6 text-center">Detection Results</h3>
+                        
+                        <div id="imageComparison" class="before-after mb-6">
+                            <div class="image-container">
+                                <img id="originalImage" src="" alt="Original" class="w-full h-64 object-cover rounded-lg">
+                                <div class="detection-overlay">
+                                    <span class="text-sm font-semibold">Original Image</span>
+                                </div>
+                            </div>
+                            
+                            <div class="image-container">
+                                <img id="detectedImage" src="" alt="Detected" class="w-full h-64 object-cover rounded-lg">
+                                <div class="detection-overlay">
+                                    <span class="text-sm font-semibold">Detected Boundaries</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="detectionStats" class="detection-stats">
+                            <div class="stat-card">
+                                <div class="text-2xl font-bold text-red-400" id="evidenceCount">0</div>
+                                <div class="text-red-300 text-sm">Evidence Found</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="text-2xl font-bold text-red-400" id="confidenceScore">0%</div>
+                                <div class="text-red-300 text-sm">Avg Confidence</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="text-2xl font-bold text-red-400" id="processingTime">0s</div>
+                                <div class="text-red-300 text-sm">Processing Time</div>
+                            </div>
+                        </div>
+
+                        <div id="detailedResults" class="mt-6 glass rounded-2xl p-6">
+                            <h4 class="text-lg font-semibold text-red-100 mb-4">Detection Details</h4>
+                            <div id="resultsList" class="space-y-2 max-h-64 overflow-y-auto">
+                            </div>
+                        </div>
+
+                        <div class="flex space-x-4 mt-6">
+                            <button id="downloadBtn" class="glass-button animated-button flex-1 py-3 rounded-xl text-red-200 hover:text-red-100">
+                                <i class="fas fa-download mr-2"></i>
+                                Download Result
+                            </button>
+                            
+                            <button id="exportReportBtn" class="glass-button animated-button flex-1 py-3 rounded-xl text-red-200 hover:text-red-100">
+                                <i class="fas fa-file-pdf mr-2"></i>
+                                Export Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass rounded-3xl p-6">
+                        <h3 class="text-lg font-bold text-red-100 mb-4">Detection Capabilities</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center space-x-3 text-red-300">
+                                <i class="fas fa-check-circle text-red-400"></i>
+                                <span>Blood spatter pattern identification</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-red-300">
+                                <i class="fas fa-check-circle text-red-400"></i>
+                                <span>Evidence boundary mapping</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-red-300">
+                                <i class="fas fa-check-circle text-red-400"></i>
+                                <span>Confidence scoring</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-red-300">
+                                <i class="fas fa-check-circle text-red-400"></i>
+                                <span>Multi-class detection</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables to store detection data
+        let currentDetectionData = null;
+        let currentProcessingTime = 0;
+        let currentFileName = '';
+        
+        // Get all required elements
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const slideMenu = document.getElementById('slideMenu');
+        const closeMenu = document.getElementById('closeMenu');
+        const overlay = document.getElementById('overlay');
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const detectionForm = document.getElementById('detectionForm');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const detectBtn = document.getElementById('detectBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resultSection = document.getElementById('resultSection');
+        
+        // Menu functions
+        function openMenu() {
+            slideMenu.classList.add('open');
+            overlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeMenuFunc() {
+            slideMenu.classList.remove('open');
+            overlay.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Event listeners for menu
+        hamburgerBtn?.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openMenu();
+        });
+        
+        closeMenu?.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeMenuFunc();
+        });
+        
+        overlay?.addEventListener('click', closeMenuFunc);
+        
+        profileBtn?.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            profileDropdown.classList.toggle('show');
+        });
+        
+        // File handling
+        fileInput?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                currentFileName = file.name;
+                fileName.textContent = `Selected: ${file.name}`;
+                fileName.classList.add('text-green-400');
+            } else {
+                currentFileName = '';
+                fileName.textContent = '';
+                fileName.classList.remove('text-green-400');
+            }
+        });
+
+        // Drag and drop
+        const fileUploadArea = document.querySelector('.file-upload-area');
+        if (fileUploadArea) {
+            fileUploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            fileUploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+
+            fileUploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    currentFileName = files[0].name;
+                    fileName.textContent = `Selected: ${files[0].name}`;
+                    fileName.classList.add('text-green-400');
+                }
+            });
+
+            fileUploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+        }
+        
+        // Form submission with mock data
+        detectionForm?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!fileInput.files[0]) {
+                alert('Please select an image file first');
+                return;
+            }
+            
+            // Show loading
+            loadingIndicator.classList.remove('hidden');
+            resultSection.classList.add('hidden');
+            detectBtn.disabled = true;
+            detectBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i><span>Processing...</span>';
+            
+            const startTime = Date.now();
+            
+            try {
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Create object URL for the image
+                const originalImageUrl = URL.createObjectURL(fileInput.files[0]);
+                
+                // Mock detection data
+                const mockData = {
+                    original_image: originalImageUrl,
+                    detected_image: originalImageUrl,
+                    detections: [
+                        { class: 'Blood Spatter', confidence: 0.89 },
+                        { class: 'Evidence Marker', confidence: 0.76 },
+                        { class: 'Footprint', confidence: 0.65 },
+                        { class: 'Weapon', confidence: 0.82 },
+                        { class: 'Fingerprint', confidence: 0.71 }
+                    ],
+                    average_confidence: 0.766
+                };
+                
+                currentProcessingTime = ((Date.now() - startTime) / 1000).toFixed(1);
+                currentDetectionData = mockData;
+                
+                loadingIndicator.classList.add('hidden');
+                displayResults(mockData, currentProcessingTime);
+                resultSection.classList.remove('hidden');
+                
+            } catch (error) {
+                loadingIndicator.classList.add('hidden');
+                alert(`Error: ${error.message}`);
+            } finally {
+                detectBtn.disabled = false;
+                detectBtn.innerHTML = '<i class="fas fa-search mr-2"></i><span>Detect Boundaries</span>';
+            }
+        });
+
+        function displayResults(data, processingTime) {
+            // Update images
+            if (data.original_image) {
+                document.getElementById('originalImage').src = data.original_image;
+            }
+            if (data.detected_image) {
+                document.getElementById('detectedImage').src = data.detected_image;
+            }
+
+            // Update stats
+            document.getElementById('evidenceCount').textContent = data.detections?.length || 0;
+            document.getElementById('confidenceScore').textContent = data.average_confidence ? `${(data.average_confidence * 100).toFixed(1)}%` : '0%';
+            document.getElementById('processingTime').textContent = `${processingTime}s`;
+
+            // Update detailed results
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = '';
+            
+            if (data.detections && data.detections.length > 0) {
+                data.detections.forEach((detection, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'flex justify-between items-center p-3 glass rounded-lg mb-2';
+                    item.innerHTML = `
+                        <div>
+                            <span class="text-red-100 font-medium">Detection ${index + 1}</span>
+                            <div class="text-red-300 text-sm">${detection.class || 'Unknown'}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-red-100 font-semibold">${(detection.confidence * 100).toFixed(1)}%</div>
+                            <div class="text-red-300 text-xs">Confidence</div>
+                        </div>
+                    `;
+                    resultsList.appendChild(item);
+                });
+            } else {
+                resultsList.innerHTML = '<div class="text-red-300 text-center py-4">No detections found</div>';
+            }
+        }
+
+        // PDF Generation Function
+        async function generatePDFReport() {
+            if (!currentDetectionData) {
+                alert('No detection results to export');
+                return;
+            }
+
+            // Show PDF generation overlay
+            document.getElementById('pdfGenerating').classList.remove('hidden');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                // Set up document
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 20;
+                const contentWidth = pageWidth - (margin * 2);
+                let currentY = margin;
+
+                // Header
+                doc.setFillColor(220, 38, 38);
+                doc.rect(0, 0, pageWidth, 40, 'F');
+                
+                // Title
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(24);
+                doc.setFont(undefined, 'bold');
+                doc.text('Crime Scene Detection Report', pageWidth / 2, 25, { align: 'center' });
+                
+                currentY = 55;
+
+                // Report Info
+                doc.setTextColor(0, 0, 0);
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'normal');
+                
+                const reportDate = new Date().toLocaleDateString();
+                const reportTime = new Date().toLocaleTimeString();
+                
+                doc.text(`Report Generated: ${reportDate} at ${reportTime}`, margin, currentY);
+                currentY += 8;
+                doc.text(`Analyst: Hemesh K`, margin, currentY);
+                currentY += 8;
+                doc.text(`File Name: ${currentFileName}`, margin, currentY);
+                currentY += 15;
+
+                // Detection Settings
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('Detection Settings', margin, currentY);
+                currentY += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                const confidenceThreshold = document.getElementById('confidenceSelect').value;
+                const detectionMode = document.getElementById('modeSelect').selectedOptions[0].text;
+                
+                doc.text(`• Confidence Threshold: ${confidenceThreshold}`, margin + 5, currentY);
+                currentY += 6;
+                doc.text(`• Detection Mode: ${detectionMode}`, margin + 5, currentY);
+                currentY += 15;
+
+                // Summary Statistics
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('Summary Statistics', margin, currentY);
+                currentY += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`• Total Evidence Found: ${currentDetectionData.detections.length}`, margin + 5, currentY);
+                currentY += 6;
+                doc.text(`• Average Confidence: ${(currentDetectionData.average_confidence * 100).toFixed(1)}%`, margin + 5, currentY);
+                currentY += 6;
+                doc.text(`• Processing Time: ${currentProcessingTime}s`, margin + 5, currentY);
+                currentY += 15;
+
+                // Detection Details
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('Detection Details', margin, currentY);
+                currentY += 10;
+                
+                if (currentDetectionData.detections.length > 0) {
+                    // Table header
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(margin, currentY - 2, contentWidth, 8, 'F');
+                    
+                    doc.setFontSize(10);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('#', margin + 5, currentY + 4);
+                    doc.text('Detection Type', margin + 20, currentY + 4);
+                    doc.text('Confidence', margin + 120, currentY + 4);
+                    doc.text('Status', margin + 150, currentY + 4);
+                    currentY += 12;
+                    
+                    // Table rows
+                    doc.setFont(undefined, 'normal');
+                    currentDetectionData.detections.forEach((detection, index) => {
+                        if (currentY > pageHeight - 30) {
+                            doc.addPage();
+                            currentY = margin;
+                        }
+                        
+                        const confidencePercent = (detection.confidence * 100).toFixed(1);
+                        const status = detection.confidence > 0.7 ? 'High' : detection.confidence > 0.5 ? 'Medium' : 'Low';
+                        
+                        // Alternating row colors
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                            doc.rect(margin, currentY - 2, contentWidth, 8, 'F');
+                        }
+                        
+                        doc.text(`${index + 1}`, margin + 5, currentY + 4);
+                        doc.text(detection.class, margin + 20, currentY + 4);
+                        doc.text(`${confidencePercent}%`, margin + 120, currentY + 4);
+                        doc.text(status, margin + 150, currentY + 4);
+                        currentY += 8;
+                    });
+                } else {
+                    doc.setFontSize(11);
+                    doc.text('No detections found in the analyzed image.', margin + 5, currentY);
+                    currentY += 10;
+                }
+
+                currentY += 15;
+
+                // Analysis Summary
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('Analysis Summary', margin, currentY);
+                currentY += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text('This crime scene analysis was performed using AI-powered YOLO detection', margin, currentY);
+                currentY += 6;
+                doc.text('algorithms to identify and classify evidence within the uploaded image.', margin, currentY);
+                currentY += 6;
+                doc.text('All detections above the confidence threshold have been highlighted', margin, currentY);
+                currentY += 6;
+                doc.text('and classified according to their probability scores.', margin, currentY);
+                currentY += 15;
+
+                // Recommendations
+                if (currentDetectionData.detections.length > 0) {
+                    doc.setFontSize(16);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Recommendations', margin, currentY);
+                    currentY += 10;
+                    
+                    doc.setFontSize(11);
+                    doc.setFont(undefined, 'normal');
+                    doc.text('• Preserve all detected evidence areas for further analysis', margin + 5, currentY);
+                    currentY += 6;
+                    doc.text('• Consider additional forensic techniques for low-confidence detections', margin + 5, currentY);
+                    currentY += 6;
+                    doc.text('• Document the scene with high-resolution photography', margin + 5, currentY);
+                    currentY += 6;
+                    doc.text('• Follow chain of custody protocols for evidence collection', margin + 5, currentY);
+                    currentY += 15;
+                }
+
+                // Footer on all pages
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setTextColor(128, 128, 128);
+                    doc.text(`Crime Scene Detection System - Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+                    doc.text(`Generated by Forensic Analysis Tool v1.0`, pageWidth / 2, pageHeight - 5, { align: 'center' });
+                }
+
+                // Save the PDF
+                const fileName = `Crime_Scene_Detection_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
+                doc.save(fileName);
+                
+            } catch (error) {
+                console.error('PDF generation error:', error);
+                alert('Error generating PDF report. Please try again.');
+            } finally {
+                // Hide PDF generation overlay
+                document.getElementById('pdfGenerating').classList.add('hidden');
+            }
+        }
+
+        // Download image handler
+        document.getElementById('downloadBtn')?.addEventListener('click', function() {
+            const detectedImage = document.getElementById('detectedImage').src;
+            if (detectedImage) {
+                const link = document.createElement('a');
+                link.href = detectedImage;
+                link.download = `detected_boundaries_${new Date().toISOString().slice(0, 10)}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                alert('No detected image available to download');
+            }
+        });
+
+        // Export PDF report handler
+        document.getElementById('exportReportBtn')?.addEventListener('click', function() {
+            generatePDFReport();
+        });
+
+        // Close dropdowns and menus on outside click
+        document.addEventListener('click', function(e) {
+            if (profileDropdown && !profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeMenuFunc();
+                if (profileDropdown) {
+                    profileDropdown.classList.remove('show');
+                }
+            }
+        });
+        
+        console.log('Crime Scene Boundary Detection with PDF Report loaded successfully');
+    </script>
+</body>
+</html>

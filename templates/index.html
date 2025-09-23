@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forensic Analysis Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom glassmorphism styles with black and red theme */
+        .glass {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 0, 0.1);
+        }
+        
+        .glass-button {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-button:hover {
+            background: rgba(139, 0, 0, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 0 rgba(255, 0, 0, 0.4);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+        
+        /* Enhanced button animations */
+        .animated-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .animated-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .animated-button:hover::before {
+            left: 100%;
+        }
+        
+        .animated-button:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 60px 0 rgba(255, 0, 0, 0.6);
+        }
+        
+        .animated-button:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+        
+        /* Pulse animation for icons */
+        .pulse-icon {
+            animation: iconPulse 2s infinite;
+        }
+        
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .bg-gradient-dark {
+            background: linear-gradient(135deg, #000000 0%, #1a0000 25%, #330000 50%, #1a0000 75%, #000000 100%);
+            min-height: 100vh;
+        }
+        
+        /* Menu slides from LEFT */
+        .slide-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .slide-menu.open {
+            transform: translateX(0);
+        }
+        
+        .dropdown {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        /* Blood-themed accents */
+        .blood-accent {
+            color: #dc2626;
+        }
+        
+        .blood-glow {
+            text-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+        }
+        
+        /* Custom scrollbar for menu */
+        .slide-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .slide-menu::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .slide-menu::-webkit-scrollbar-thumb {
+            background: rgba(220, 38, 38, 0.5);
+            border-radius: 3px;
+        }
+        
+        /* Enhanced blood drip animations */
+        @keyframes bloodDrip {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-20px) scale(0.5); 
+            }
+            10% { 
+                opacity: 1; 
+                transform: translateY(-15px) scale(0.7); 
+            }
+            90% { 
+                opacity: 1; 
+                transform: translateY(20px) scale(1); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(25px) scale(1.2); 
+            }
+        }
+        
+        @keyframes bloodDrip2 {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-30px) rotate(0deg); 
+            }
+            20% { 
+                opacity: 0.8; 
+                transform: translateY(-10px) rotate(10deg); 
+            }
+            80% { 
+                opacity: 0.8; 
+                transform: translateY(15px) rotate(-5deg); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(30px) rotate(15deg); 
+            }
+        }
+        
+        @keyframes bloodDrip3 {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-25px) translateX(-5px); 
+            }
+            15% { 
+                opacity: 0.9; 
+                transform: translateY(-5px) translateX(0px); 
+            }
+            85% { 
+                opacity: 0.9; 
+                transform: translateY(18px) translateX(3px); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(28px) translateX(5px); 
+            }
+        }
+        
+        .blood-drip-1 {
+            animation: bloodDrip 4s infinite;
+            animation-delay: 0s;
+        }
+        
+        .blood-drip-2 {
+            animation: bloodDrip2 3.5s infinite;
+            animation-delay: 1s;
+        }
+        
+        .blood-drip-3 {
+            animation: bloodDrip3 4.2s infinite;
+            animation-delay: 2s;
+        }
+        
+        .blood-drip-4 {
+            animation: bloodDrip 3.8s infinite;
+            animation-delay: 0.5s;
+        }
+        
+        .blood-drip-5 {
+            animation: bloodDrip2 4.5s infinite;
+            animation-delay: 1.5s;
+        }
+
+        /* Ensure proper spacing and positioning */
+        .top-controls {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+        
+        .top-controls > * {
+            pointer-events: all;
+        }
+        
+        /* Navbar button hover effects */
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #dc2626;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark overflow-x-hidden">
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-70 z-40 hidden transition-opacity duration-300"></div>
+    
+    <div class="top-controls">
+        <div>
+            <button id="hamburgerBtn" class="glass-button animated-button w-12 h-12 rounded-full flex items-center justify-center text-red-400 hover:text-red-300">
+                <i class="fas fa-bars text-lg pulse-icon"></i>
+            </button>
+        </div>
+        
+        <div class="relative">
+            <button id="profileBtn" class="glass-button animated-button w-12 h-12 rounded-full flex items-center justify-center overflow-hidden border-red-500">
+                <img src="https://ui-avatars.com/api/?name=Hemesh+K&background=dc2626&color=fff" 
+                     alt="Profile" class="w-full h-full object-cover">
+            </button>
+            
+            <div id="profileDropdown" class="dropdown absolute right-0 top-14 w-48">
+                <div class="glass rounded-2xl p-4 text-red-200">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-red-500 border-opacity-30">
+                        <img src="https://ui-avatars.com/api/?name=Hemesh+K&background=dc2626&color=fff" 
+                             alt="Profile" class="w-10 h-10 rounded-full border border-red-500">
+                        <div>
+                            <div class="font-semibold text-sm text-red-100">Hemesh K</div>
+                            <div class="text-xs text-red-300">Forensic Analyst</div>
+                        </div>
+                    </div>
+                    <div class="pt-3 space-y-2">
+                        <a href="./ProfileSettings" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-red-900 hover:bg-opacity-30 transition-colors">
+                            <i class="fas fa-cog text-sm text-red-400"></i>
+                            <span class="text-sm">Profile Settings</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-red-900 hover:bg-opacity-30 transition-colors">
+                            <i class="fas fa-sign-out-alt text-sm text-red-400"></i>
+                            <span class="text-sm">Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <nav class="fixed top-9 left-1/2 transform -translate-x-1/2 z-30">
+        <div class="glass rounded-full px-8 py-3">
+            <div class="flex space-x-8 text-red-300">
+                <a href="./" class="nav-link hover:text-red-100 transition-colors duration-300 font-medium">Home</a>
+                <a href="./Products" class="nav-link hover:text-red-100 transition-colors duration-300 font-medium">Products</a>
+                <a href="./AboutUs" class="nav-link hover:text-red-100 transition-colors duration-300 font-medium">About Us</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div id="slideMenu" class="slide-menu fixed top-0 left-0 w-80 h-full z-50 p-6">
+        <div class="glass rounded-3xl h-full p-6 border-red-500">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-red-100 text-xl font-bold blood-glow">Menu</h3>
+                <button id="closeMenu" class="text-red-400 hover:text-red-300 transition-colors animated-button">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <a href="./" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-home text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Home</span>
+                </a>
+                <a href="./upload-evidence" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-flask text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Blood Analysis</span>
+                </a>
+                <a href="./crime-scene-detection" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-crosshairs text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Crime Scene Detection</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-database text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Evidence Database</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-chart-line text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Reports & Analytics</span>
+                </a>
+                <a href="./ProfileSettings" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-cog text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Profile Settings</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-info-circle text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">About Us</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="flex items-center justify-center min-h-screen p-6 pt-28">
+        <div class="text-center">
+            <div class="mb-12">
+                <h1 class="text-4xl md:text-6xl font-bold text-red-100 mb-4 blood-glow">
+                    Forensic Analysis Tool
+                </h1>
+                <h2 class="text-3xl md:text-5xl font-bold text-red-400 mb-6 blood-glow">
+                    AI-Powered Solutions
+                </h2>
+               
+                <div class="flex justify-center mt-6 space-x-2">
+                    <div class="blood-drip-1 text-red-600 text-2xl">•</div>
+                    <div class="blood-drip-2 text-red-500 text-lg">•</div>
+                    <div class="blood-drip-3 text-red-700 text-xl">•</div>
+                    <div class="blood-drip-4 text-red-600 text-sm">•</div>
+                    <div class="blood-drip-5 text-red-500 text-lg">•</div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="group">
+                    <a href="./blood-analysis"
+                        class="glass-button animated-button w-full h-48 rounded-3xl flex flex-col items-center justify-center text-red-200 group-hover:scale-105 no-underline">
+                        <div class="mb-4">
+                            <i class="fas fa-flask text-4xl text-red-400 pulse-icon"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-red-100">Analyze Blood</h3>
+                        <p class="text-sm text-red-300 px-4">Process blood spatter patterns and determine characteristics</p>
+                    </a>
+                </div>
+                
+                <div class="group">
+                    <a href="./crime-scene-detection" 
+                        class="glass-button animated-button w-full h-48 rounded-3xl flex flex-col items-center justify-center text-red-200 group-hover:scale-105 no-underline">
+                        <div class="mb-4">
+                            <i class="fas fa-crosshairs text-4xl text-red-400 pulse-icon"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-red-100">Analyze Crime Scene</h3>
+                        <p class="text-sm text-red-300 px-4">AI-powered boundary detection and evidence mapping</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-black bg-opacity-70 py-8 mt-12">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left mb-4 md:mb-0">
+                    <a href="./" class="text-red-400 text-2xl font-bold blood-glow">
+                        Forensic Analysis Tool
+                    </a>
+                </div>
+                <div class="flex space-x-4 text-red-300">
+                    <a href="./PrivacyPolicy" class="hover:text-red-100 transition-colors">Privacy Policy</a>
+                    <a href="./TermsOfService" class="hover:text-red-100 transition-colors">Terms of Service</a>
+                </div>
+            </div>
+            <div class="mt-4 border-t border-red-500 border-opacity-30 pt-4">
+                <p class="text-center text-red-400 text-sm">
+                    &copy; 2023 Forensic Analysis Tool. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Get all required elements
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const slideMenu = document.getElementById('slideMenu');
+        const closeMenu = document.getElementById('closeMenu');
+        const overlay = document.getElementById('overlay');
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        // Hamburger Menu Functions
+        function openMenu() {
+            console.log('Opening menu...');
+            slideMenu.classList.add('open');
+            overlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeMenuFunc() {
+            console.log('Closing menu...');
+            slideMenu.classList.remove('open');
+            overlay.classList.add('hidden');  
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Event listeners for hamburger menu
+        if (hamburgerBtn) {
+            hamburgerBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Hamburger button clicked');
+                openMenu();
+            });
+        }
+        
+        if (closeMenu) {
+            closeMenu.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Close button clicked');
+                closeMenuFunc();
+            });
+        }
+        
+        if (overlay) {
+            overlay.addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('Overlay clicked');
+                closeMenuFunc();
+            });
+        }
+        
+        // Profile Dropdown Toggle
+        if (profileBtn) {
+            profileBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Profile button clicked');
+                profileDropdown.classList.toggle('show');
+            });
+        }
+        
+        // Close dropdown when clicking outside  
+        document.addEventListener('click', function(e) {
+            if (profileDropdown && !profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+        
+        // Close menu on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeMenuFunc();
+                if (profileDropdown) {
+                    profileDropdown.classList.remove('show');
+                }
+            }
+        });
+        
+        // Add responsive menu behavior
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                closeMenuFunc();
+            }
+        });
+        
+        // Add some interactive blood drops on click
+        document.addEventListener('click', function(e) {
+            if (Math.random() > 0.7) { // 30% chance of blood drop
+                createBloodDrop(e.pageX, e.pageY);
+            }
+        });
+        
+        function createBloodDrop(x, y) {
+            const drop = document.createElement('div');
+            drop.innerHTML = '•';
+            drop.style.position = 'absolute';
+            drop.style.left = x + 'px';
+            drop.style.top = y + 'px';
+            drop.style.color = '#dc2626';
+            drop.style.fontSize = Math.random() * 10 + 10 + 'px';
+            drop.style.pointerEvents = 'none';
+            drop.style.zIndex = '1000';
+            drop.classList.add('blood-drip-1');
+            
+            document.body.appendChild(drop);
+            
+            setTimeout(() => {
+                drop.remove();
+            }, 4000);
+        }
+        
+        console.log('Enhanced Blood Pattern Analysis Tool loaded successfully');
+        console.log('Features: Enhanced animations, multiple blood drops, improved navbar positioning');
+    </script>
+</body>
+</html>

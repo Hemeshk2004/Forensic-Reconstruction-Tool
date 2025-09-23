@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forensic Blood Pattern Analysis Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom glassmorphism styles with black and red theme */
+        .glass {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 0, 0.1);
+        }
+        
+        .glass-button {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-button:hover {
+            background: rgba(139, 0, 0, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 0 rgba(255, 0, 0, 0.4);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+        
+        /* Enhanced button animations */
+        .animated-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .animated-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .animated-button:hover::before {
+            left: 100%;
+        }
+        
+        .animated-button:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 60px 0 rgba(255, 0, 0, 0.6);
+        }
+        
+        .animated-button:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+        
+        /* Pulse animation for icons */
+        .pulse-icon {
+            animation: iconPulse 2s infinite;
+        }
+        
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .bg-gradient-dark {
+            background: linear-gradient(135deg, #000000 0%, #1a0000 25%, #330000 50%, #1a0000 75%, #000000 100%);
+            min-height: 100vh;
+        }
+        
+        /* Menu slides from LEFT */
+        .slide-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .slide-menu.open {
+            transform: translateX(0);
+        }
+        
+        .dropdown {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        /* Blood-themed accents */
+        .blood-accent {
+            color: #dc2626;
+        }
+        
+        .blood-glow {
+            text-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+        }
+        
+        /* Custom scrollbar for menu */
+        .slide-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .slide-menu::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .slide-menu::-webkit-scrollbar-thumb {
+            background: rgba(220, 38, 38, 0.5);
+            border-radius: 3px;
+        }
+        
+        /* Enhanced blood drip animations */
+        @keyframes bloodDrip {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-20px) scale(0.5); 
+            }
+            10% { 
+                opacity: 1; 
+                transform: translateY(-15px) scale(0.7); 
+            }
+            90% { 
+                opacity: 1; 
+                transform: translateY(20px) scale(1); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(25px) scale(1.2); 
+            }
+        }
+        
+        @keyframes bloodDrip2 {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-30px) rotate(0deg); 
+            }
+            20% { 
+                opacity: 0.8; 
+                transform: translateY(-10px) rotate(10deg); 
+            }
+            80% { 
+                opacity: 0.8; 
+                transform: translateY(15px) rotate(-5deg); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(30px) rotate(15deg); 
+            }
+        }
+        
+        @keyframes bloodDrip3 {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-25px) translateX(-5px); 
+            }
+            15% { 
+                opacity: 0.9; 
+                transform: translateY(-5px) translateX(0px); 
+            }
+            85% { 
+                opacity: 0.9; 
+                transform: translateY(18px) translateX(3px); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translateY(28px) translateX(5px); 
+            }
+        }
+        
+        .blood-drip-1 {
+            animation: bloodDrip 4s infinite;
+            animation-delay: 0s;
+        }
+        
+        .blood-drip-2 {
+            animation: bloodDrip2 3.5s infinite;
+            animation-delay: 1s;
+        }
+        
+        .blood-drip-3 {
+            animation: bloodDrip3 4.2s infinite;
+            animation-delay: 2s;
+        }
+        
+        .blood-drip-4 {
+            animation: bloodDrip 3.8s infinite;
+            animation-delay: 0.5s;
+        }
+        
+        .blood-drip-5 {
+            animation: bloodDrip2 4.5s infinite;
+            animation-delay: 1.5s;
+        }
+
+        /* Ensure proper spacing and positioning */
+        .top-controls {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+        
+        .top-controls > * {
+            pointer-events: all;
+        }
+        
+        /* Navbar button hover effects */
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #dc2626;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Model Selection Modal Styles */
+        .modal {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+        
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .modal-content {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(255, 0, 0, 0.25);
+        }
+
+        .model-option {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .model-option:hover {
+            background: rgba(139, 0, 0, 0.3);
+            border-color: rgba(255, 0, 0, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px 0 rgba(255, 0, 0, 0.3);
+        }
+
+        /* File upload styles */
+        .file-upload-area {
+            border: 2px dashed rgba(220, 38, 38, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: rgba(220, 38, 38, 0.6);
+            background: rgba(220, 38, 38, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: rgba(220, 38, 38, 0.8);
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        /* Result display styles */
+        .result-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .result-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .result-container::-webkit-scrollbar-thumb {
+            background: rgba(220, 38, 38, 0.5);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark overflow-x-hidden">
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-70 z-40 hidden transition-opacity duration-300"></div>
+    
+    <div class="top-controls">
+        <div>
+            <button id="hamburgerBtn" class="glass-button animated-button w-12 h-12 rounded-full flex items-center justify-center text-red-400 hover:text-red-300">
+                <i class="fas fa-bars text-lg pulse-icon"></i>
+            </button>
+        </div>
+        
+        <div class="relative">
+            <button id="profileBtn" class="glass-button animated-button w-12 h-12 rounded-full flex items-center justify-center overflow-hidden border-red-500">
+                <img src="https://ui-avatars.com/api/?name=Hemesh+K&background=dc2626&color=fff" 
+                     alt="Profile" class="w-full h-full object-cover">
+            </button>
+            
+            <div id="profileDropdown" class="dropdown absolute right-0 top-14 w-48">
+                <div class="glass rounded-2xl p-4 text-red-200">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-red-500 border-opacity-30">
+                        <img src="https://ui-avatars.com/api/?name=Hemesh+K&background=dc2626&color=fff" 
+                             alt="Profile" class="w-10 h-10 rounded-full border border-red-500">
+                        <div>
+                            <div class="font-semibold text-sm text-red-100">Hemesh K</div>
+                            <div class="text-xs text-red-300">Forensic Analyst</div>
+                        </div>
+                    </div>
+                    <div class="pt-3 space-y-2">
+                        <a href="./ProfileSettings" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-red-900 hover:bg-opacity-30 transition-colors">
+                            <i class="fas fa-cog text-sm text-red-400"></i>
+                            <span class="text-sm">Profile Settings</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-red-900 hover:bg-opacity-30 transition-colors">
+                            <i class="fas fa-sign-out-alt text-sm text-red-400"></i>
+                            <span class="text-sm">Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <nav class="fixed top-9 left-1/2 transform -translate-x-1/2 z-30">
+        <div class="glass rounded-full px-8 py-3">
+            <div class="flex space-x-8 text-red-300">
+                <a href="./" class="nav-link hover:text-red-100 transition-colors duration-300 font-medium">Home</a>
+                <a href="./Products" class="nav-link hover:text-red-100 transition-colors duration-300 font-medium">Products</a>
+                <a href="./AboutUs" class="nav-link hover:text-red-100 transition-colors duration-300 font-medium">About Us</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div id="slideMenu" class="slide-menu fixed top-0 left-0 w-80 h-full z-50 p-6">
+        <div class="glass rounded-3xl h-full p-6 border-red-500">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-red-100 text-xl font-bold blood-glow">Menu</h3>
+                <button id="closeMenu" class="text-red-400 hover:text-red-300 transition-colors animated-button">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <a href="./" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-home text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Home</span>
+                </a>
+                <a href="./blood-analysis" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-flask text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Blood Analysis</span>
+                </a>
+                <a href="./crime-scene-detection" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-crosshairs text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Crime Scene Detection</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-database text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Evidence Database</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-chart-line text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Reports & Analytics</span>
+                </a>
+                <a href="./ProfileSettings" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-cog text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">Profile Settings</span>
+                </a>
+                <a href="#" class="flex items-center space-x-4 p-3 rounded-xl hover:bg-red-900 hover:bg-opacity-30 transition-all duration-300 text-red-200 hover:transform hover:translateX-2">
+                    <i class="fas fa-info-circle text-lg w-6 text-red-400 pulse-icon"></i>
+                    <span class="font-medium">About Us</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="flex items-center justify-center min-h-screen p-6 pt-28">
+        <div class="w-full max-w-2xl">
+            <div class="text-center mb-12">
+                <h1 class="text-3xl md:text-5xl font-bold text-red-100 mb-4 blood-glow">
+                    Blood Evidence Analysis
+                </h1>
+                <p class="text-red-300 text-lg">Upload blood pattern evidence for forensic analysis</p>
+                
+                <div class="flex justify-center mt-6 space-x-2">
+                    <div class="blood-drip-1 text-red-600 text-2xl">•</div>
+                    <div class="blood-drip-2 text-red-500 text-lg">•</div>
+                    <div class="blood-drip-3 text-red-700 text-xl">•</div>
+                    <div class="blood-drip-4 text-red-600 text-sm">•</div>
+                    <div class="blood-drip-5 text-red-500 text-lg">•</div>
+                </div>
+            </div>
+            
+            <div class="glass rounded-3xl p-8">
+                <h2 class="text-2xl font-bold text-red-100 mb-6 text-center">Upload Evidence</h2>
+                
+                <form id="evidenceForm" action="/predict" method="post" enctype="multipart/form-data" class="space-y-6">
+                    <div class="file-upload-area rounded-2xl p-8 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-red-400"></i>
+                        </div>
+                        <label for="fileInput" class="cursor-pointer">
+                            <span class="text-red-100 font-semibold">Choose Image File</span>
+                            <p class="text-red-300 text-sm mt-2">Or drag and drop here</p>
+                            <input type="file" id="fileInput" name="file" accept="image/*" required class="hidden">
+                        </label>
+                        <div id="fileName" class="mt-3 text-red-200 text-sm"></div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-red-100 font-semibold">Select Analysis Model:</label>
+                        <div class="grid grid-cols-1 gap-3">
+                            <label class="glass-button rounded-xl p-4 cursor-pointer transition-all hover:bg-red-900 hover:bg-opacity-30">
+                                <div class="flex items-center space-x-3">
+                                    <input type="radio" name="model" value="1" required class="text-red-500">
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fas fa-microscope text-red-400"></i>
+                                        <div>
+                                            <div class="text-red-100 font-medium">Model 1: Basic Analysis</div>
+                                            <div class="text-red-300 text-sm">ResNet-based pattern recognition</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                            
+                            <label class="glass-button rounded-xl p-4 cursor-pointer transition-all hover:bg-red-900 hover:bg-opacity-30">
+                                <div class="flex items-center space-x-3">
+                                    <input type="radio" name="model" value="2" required class="text-red-500">
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fas fa-flask text-red-400"></i>
+                                        <div>
+                                            <div class="text-red-100 font-medium">Model 2: Advanced Analysis</div>
+                                            <div class="text-red-300 text-sm">CNN with comprehensive metadata</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="analyzeBtn" class="glass-button animated-button w-full py-4 rounded-xl text-lg font-bold text-red-100 hover:text-red-300 transition">
+                        <i class="fas fa-search mr-2"></i>
+                        <span>Analyze Evidence</span>
+                    </button>
+                </form>
+
+                <div id="resultSection" class="mt-8 hidden">
+                    <h3 class="text-xl font-bold text-red-100 mb-4">Analysis Results</h3>
+                    <div id="result" class="glass rounded-2xl p-6 result-container">
+                        <div class="text-red-200 text-sm"></div>
+                    </div>
+                </div>
+
+                <div id="loadingIndicator" class="mt-8 hidden text-center">
+                    <div class="inline-flex items-center space-x-3 glass rounded-full px-6 py-3">
+                        <i class="fas fa-spinner fa-spin text-red-400"></i>
+                        <span class="text-red-200">Analyzing evidence...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Get all required elements
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const slideMenu = document.getElementById('slideMenu');
+        const closeMenu = document.getElementById('closeMenu');
+        const overlay = document.getElementById('overlay');
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        // Form elements
+        const evidenceForm = document.getElementById('evidenceForm');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resultSection = document.getElementById('resultSection');
+        const result = document.getElementById('result');
+        
+        // Hamburger Menu Functions
+        function openMenu() {
+            console.log('Opening menu...');
+            slideMenu.classList.add('open');
+            overlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeMenuFunc() {
+            console.log('Closing menu...');
+            slideMenu.classList.remove('open');
+            overlay.classList.add('hidden');  
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Event listeners for hamburger menu
+        if (hamburgerBtn) {
+            hamburgerBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openMenu();
+            });
+        }
+        
+        if (closeMenu) {
+            closeMenu.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeMenuFunc();
+            });
+        }
+        
+        if (overlay) {
+            overlay.addEventListener('click', function(e) {
+                e.preventDefault();
+                closeMenuFunc();
+            });
+        }
+        
+        // Profile Dropdown Toggle
+        if (profileBtn) {
+            profileBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+        }
+        
+        // Close dropdown when clicking outside  
+        document.addEventListener('click', function(e) {
+            if (profileDropdown && !profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+        
+        // File input handling
+        if (fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    fileName.textContent = `Selected: ${file.name}`;
+                    fileName.classList.add('text-green-400');
+                } else {
+                    fileName.textContent = '';
+                    fileName.classList.remove('text-green-400');
+                }
+            });
+        }
+
+        // Drag and drop functionality
+        const fileUploadArea = document.querySelector('.file-upload-area');
+        if (fileUploadArea) {
+            fileUploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            fileUploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+
+            fileUploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    fileName.textContent = `Selected: ${files[0].name}`;
+                    fileName.classList.add('text-green-400');
+                }
+            });
+
+            fileUploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+        }
+        
+        // Form submission handling
+        if (evidenceForm) {
+            evidenceForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Show loading indicator
+                loadingIndicator.classList.remove('hidden');
+                resultSection.classList.add('hidden');
+                analyzeBtn.disabled = true;
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i><span>Analyzing...</span>';
+                
+                try {
+                    const formData = new FormData(this);
+                    const response = await fetch(this.action, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // Hide loading indicator
+                    loadingIndicator.classList.add('hidden');
+                    
+                    if (response.ok) {
+                        // Display results
+                        displayResults(data);
+                        resultSection.classList.remove('hidden');
+                    } else {
+                        // Display error
+                        result.innerHTML = `
+                            <div class="text-red-400 p-4 rounded-lg bg-red-900 bg-opacity-30">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                <strong>Error:</strong> ${data.error || 'Analysis failed'}
+                            </div>
+                        `;
+                        resultSection.classList.remove('hidden');
+                    }
+                } catch (error) {
+                    // Hide loading indicator
+                    loadingIndicator.classList.add('hidden');
+                    
+                    // Display error
+                    result.innerHTML = `
+                        <div class="text-red-400 p-4 rounded-lg bg-red-900 bg-opacity-30">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            <strong>Network Error:</strong> ${error.message}
+                        </div>
+                    `;
+                    resultSection.classList.remove('hidden');
+                } finally {
+                    // Reset button
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.innerHTML = '<i class="fas fa-search mr-2"></i><span>Analyze Evidence</span>';
+                }
+            });
+        }
+
+        // Function to display results
+        // Function to display results
+        function displayResults(data) {
+            let resultHtml = '';
+            
+            if (data.model === 'model1') {
+                resultHtml = `
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-microscope text-red-400 text-2xl"></i>
+                            <h4 class="text-lg font-bold text-red-100">Model 1 Analysis Results</h4>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-1">Bloodstain Type</div>
+                                <div class="text-red-100 font-semibold text-lg">${data['Bloodstain Type']}</div>
+                            </div>
+                            
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-1">Confidence</div>
+                                <div class="text-red-100 font-semibold text-lg">${(data.Confidence * 100).toFixed(1)}%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-2">Weapon Analysis</div>
+                                <div class="text-red-100">${data['Weapon Type'] || 'Not determined'}</div>
+                            </div>
+                            
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-2">Impact Location</div>
+                                <div class="text-red-100">${data.Impact || 'Not determined'}</div>
+                            </div>
+                            
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-2">Movement Analysis</div>
+                                <div class="text-red-100">${data.Movement || 'Not determined'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.model === 'model2') {
+                // Extract nested data safely
+                const weaponData = data['Weapon Type'] || {};
+                const impactData = data.Impact || {};
+                const extendedData = data.Extended || {};
+                const prediction = extendedData.Prediction || {};
+                const riskAssessment = extendedData.Risk_Assessment || {};
+                const sceneInsights = extendedData.Scene_Reconstruction_Insights || {};
+                const imageMetadata = extendedData.Image_Metadata || {};
+                
+                resultHtml = `
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-flask text-red-400 text-2xl"></i>
+                            <h4 class="text-lg font-bold text-red-100">Model 2 Advanced Analysis</h4>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="glass rounded-lg p-4 text-center">
+                                <div class="text-red-300 text-sm mb-1">Bloodstain Type</div>
+                                <div class="text-red-100 font-semibold text-xl">${data['Bloodstain Type']}</div>
+                            </div>
+                            
+                            <div class="glass rounded-lg p-4 text-center">
+                                <div class="text-red-300 text-sm mb-1">Confidence</div>
+                                <div class="text-red-100 font-semibold text-xl">${(data.Confidence * 100).toFixed(1)}%</div>
+                                ${data['Confidence Label'] ? `<div class="text-red-300 text-xs mt-1">${data['Confidence Label']}</div>` : ''}
+                            </div>
+                            
+                            <div class="glass rounded-lg p-4 text-center">
+                                <div class="text-red-300 text-sm mb-1">Risk Level</div>
+                                <div class="text-red-100 font-semibold text-xl">${riskAssessment.Severity || 'Unknown'}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-3 flex items-center">
+                                    <i class="fas fa-crosshairs mr-2"></i>
+                                    <span class="font-semibold">Weapon Analysis</span>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="text-red-100">
+                                        <span class="text-red-300">Primary:</span> ${weaponData.Primary_Weapon_Type || 'Unknown'}
+                                    </div>
+                                    ${weaponData.Alternative_Weapons ? `
+                                        <div class="text-red-100">
+                                            <span class="text-red-300">Alternative:</span> ${Array.isArray(weaponData.Alternative_Weapons) ? weaponData.Alternative_Weapons.join(', ') : weaponData.Alternative_Weapons}
+                                        </div>
+                                    ` : ''}
+                                    ${weaponData.Rationale ? `
+                                        <div class="text-red-200 text-sm italic">${weaponData.Rationale}</div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-3 flex items-center">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="font-semibold">Impact Details</span>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="text-red-100">
+                                        <span class="text-red-300">Point:</span> ${impactData.Point_of_Impact || 'Not determined'}
+                                    </div>
+                                    <div class="text-red-100">
+                                        <span class="text-red-300">Height:</span> ${impactData.Height_Estimation || 'Not determined'}
+                                    </div>
+                                    ${impactData.Surface_Interaction ? `
+                                        <div class="text-red-200 text-sm italic">${impactData.Surface_Interaction}</div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass rounded-lg p-4">
+                            <div class="text-red-300 text-sm mb-3 flex items-center">
+                                <i class="fas fa-running mr-2"></i>
+                                <span class="font-semibold">Movement Analysis</span>
+                            </div>
+                            <div class="text-red-100">${data.Movement || 'Not determined'}</div>
+                            ${extendedData.Movement_Details ? `
+                                <div class="mt-3 space-y-1">
+                                    <div class="text-red-200 text-sm">
+                                        <span class="text-red-300">Primary:</span> ${extendedData.Movement_Details.Primary_Observation || ''}
+                                    </div>
+                                    <div class="text-red-200 text-sm">
+                                        <span class="text-red-300">Secondary:</span> ${extendedData.Movement_Details.Secondary_Observation || ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        ${sceneInsights.Potential_Evidence || sceneInsights.Crime_Scene_Behavior ? `
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-3 flex items-center">
+                                    <i class="fas fa-search mr-2"></i>
+                                    <span class="font-semibold">Scene Reconstruction</span>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    ${sceneInsights.Crime_Scene_Behavior ? `
+                                        <div>
+                                            <div class="text-red-300 text-xs mb-2">Crime Scene Behavior</div>
+                                            <ul class="text-red-200 text-sm space-y-1">
+                                                ${sceneInsights.Crime_Scene_Behavior.map(item => `<li>• ${item}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                    ` : ''}
+                                    ${sceneInsights.Potential_Evidence ? `
+                                        <div>
+                                            <div class="text-red-300 text-xs mb-2">Potential Evidence</div>
+                                            <ul class="text-red-200 text-sm space-y-1">
+                                                ${sceneInsights.Potential_Evidence.map(item => `<li>• ${item}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                ${sceneInsights.Victim_Condition ? `
+                                    <div class="mt-3 pt-3 border-t border-red-500 border-opacity-30">
+                                        <span class="text-red-300 text-sm">Victim Condition: </span>
+                                        <span class="text-red-100">${sceneInsights.Victim_Condition}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+                        
+                        ${extendedData.Extended_Forensic_Narrative ? `
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-3 flex items-center">
+                                    <i class="fas fa-file-alt mr-2"></i>
+                                    <span class="font-semibold">Forensic Narrative</span>
+                                </div>
+                                <div class="text-red-200 text-sm leading-relaxed">${extendedData.Extended_Forensic_Narrative}</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${imageMetadata.analysis_timestamp ? `
+                            <div class="glass rounded-lg p-4">
+                                <div class="text-red-300 text-sm mb-3 flex items-center">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    <span class="font-semibold">Analysis Metadata</span>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                    <div>
+                                        <span class="text-red-300">Model:</span> 
+                                        <span class="text-red-200">${imageMetadata.model_used || 'Unknown'}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-red-300">Resolution:</span> 
+                                        <span class="text-red-200">${imageMetadata.input_resolution || 'Unknown'}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-red-300">Timestamp:</span> 
+                                        <span class="text-red-200">${new Date(imageMetadata.analysis_timestamp).toLocaleString()}</span>
+                                    </div>
+                                </div>
+                                ${imageMetadata.capture_context ? `
+                                    <div class="mt-3 pt-3 border-t border-red-500 border-opacity-30">
+                                        <span class="text-red-300 text-sm">Context: </span>
+                                        <span class="text-red-200 text-sm">${imageMetadata.capture_context}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else {
+                resultHtml = `
+                    <div class="text-red-300">
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+            }
+            
+            result.innerHTML = resultHtml;
+        }
+        // Close menu and modal on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeMenuFunc();
+                if (profileDropdown) {
+                    profileDropdown.classList.remove('show');
+                }
+            }
+        });
+        
+        // Add responsive menu behavior
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                closeMenuFunc();
+            }
+        });
+        
+        // Add some interactive blood drops on click
+        document.addEventListener('click', function(e) {
+            if (Math.random() > 0.7) { // 30% chance of blood drop
+                createBloodDrop(e.pageX, e.pageY);
+            }
+        });
+        
+        function createBloodDrop(x, y) {
+            const drop = document.createElement('div');
+            drop.innerHTML = '•';
+            drop.style.position = 'absolute';
+            drop.style.left = x + 'px';
+            drop.style.top = y + 'px';
+            drop.style.color = '#dc2626';
+            drop.style.fontSize = Math.random() * 10 + 10 + 'px';
+            drop.style.pointerEvents = 'none';
+            drop.style.zIndex = '1000';
+            drop.classList.add('blood-drip-1');
+            
+            document.body.appendChild(drop);
+            
+            setTimeout(() => {
+                drop.remove();
+            }, 4000);
+        }
+        
+        console.log('Blood Pattern Analysis Tool loaded successfully');
+    </script>
+</body>
+</html>

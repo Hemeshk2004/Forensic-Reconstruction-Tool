@@ -1,0 +1,504 @@
+{
+    "Drop": {
+        "Image_Metadata": {
+            "file_name": "drop_001.webp",
+            "analysis_timestamp": "2025-08-25T23:45:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Isolated circular droplets on tiled floor."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "Drop",
+            "Confidence_Score": 0.9451,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Sharp object/stabbing",
+            "Alternative_Weapons": [
+                "Knife, blade, glass shard"
+            ],
+            "Rationale": "Drop stains indicate low-velocity release of blood, typically from puncture-type injuries."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Ground",
+            "Height_Estimation": "1\u20131.5 meters",
+            "Surface_Interaction": "Circular stains with minimal spread suggest perpendicular fall."
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Victim likely stationary",
+            "Secondary_Observation": "Minor trails may indicate slight movement",
+            "Interpretation": "Blood formed drops while victim was mostly immobile."
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Sharp object/stabbing",
+            "Point_of_Impact": "Ground",
+            "Movement_Analysis": "Likely stationary",
+            "Possible_Scenarios": [
+                "Victim stabbed and bled while standing or seated.",
+                "Drip pattern suggests no struggle at the location."
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Likely conscious but injured",
+            "Crime_Scene_Behavior": [
+                "Passive bleeding, upright position"
+            ],
+            "Potential_Evidence": [
+                "DNA from drops",
+                "Directionality of drip tails"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Moderate",
+            "Implication": "Indicates sharp object injury; not immediately fatal"
+        },
+        "Extended_Forensic_Narrative": "Drop stains result from blood dripping due to gravity. Circular stains with minimal satellite spatter indicate vertical fall. Useful for mapping victim movement and wound source."
+    },
+    "Flow": {
+        "Image_Metadata": {
+            "file_name": "flow_001.webp",
+            "analysis_timestamp": "2025-08-25T23:46:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Elongated streaks running down wall from torso/head area."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "Flow",
+            "Confidence_Score": 0.9512,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Blunt force",
+            "Alternative_Weapons": [
+                "Bat, pipe, or fall-related trauma"
+            ],
+            "Rationale": "Flows indicate blood movement due to gravity after continuous bleeding."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Torso/Head",
+            "Height_Estimation": "1.2\u20131.6 meters",
+            "Surface_Interaction": "Blood flowed vertically along smooth wall surfaces."
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Victim moved after injury",
+            "Secondary_Observation": "Flow direction changes suggest body shift",
+            "Interpretation": "Victim slumped or staggered post-trauma."
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Blunt force",
+            "Point_of_Impact": "Torso/Head",
+            "Movement_Analysis": "Victim moved after injury",
+            "Possible_Scenarios": [
+                "Victim sustained head trauma and bled while upright.",
+                "Body movement altered flow path along wall."
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Conscious but weakened",
+            "Crime_Scene_Behavior": [
+                "Sustained bleeding upright",
+                "Possible collapse or staggering"
+            ],
+            "Potential_Evidence": [
+                "Flow angle for body orientation",
+                "Overlap of flows to determine injury sequence"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Severe",
+            "Implication": "Blunt trauma with potential incapacitation."
+        },
+        "Extended_Forensic_Narrative": "Flow stains form from gravity-driven movement of blood after injury. Angles reveal body posture during bleeding. These stains are critical to reconstruct victim orientation and movement."
+    },
+    "Pattern": {
+        "Image_Metadata": {
+            "file_name": "pattern_001.webp",
+            "analysis_timestamp": "2025-08-25T23:47:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Linear spatter on wall consistent with high-velocity impact."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "Pattern",
+            "Confidence_Score": 0.9571,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Gunshot",
+            "Alternative_Weapons": [
+                "High-velocity projectile, explosive fragments"
+            ],
+            "Rationale": "Pattern spatter consistent with ballistic events."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Torso/Head",
+            "Height_Estimation": "Torso/head level",
+            "Surface_Interaction": "Fine spatter adheres in linear orientation."
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Victim likely stationary",
+            "Secondary_Observation": "No significant body movement during spatter",
+            "Interpretation": "Blood expelled instantly by gunshot."
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Gunshot",
+            "Point_of_Impact": "Torso/Head",
+            "Movement_Analysis": "Likely stationary",
+            "Possible_Scenarios": [
+                "Victim shot at close range.",
+                "Spatter shows bullet trajectory."
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Fatal or incapacitating trauma likely",
+            "Crime_Scene_Behavior": [
+                "Spatter indicates shooter position",
+                "Trajectory analysis possible"
+            ],
+            "Potential_Evidence": [
+                "Bullet trajectory match",
+                "Back spatter linking gun to victim"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Critical",
+            "Implication": "High-velocity trauma; lethal potential"
+        },
+        "Extended_Forensic_Narrative": "Patterned stains reveal blood expelled under high velocity. Linear orientation can reconstruct bullet path and victim stance."
+    },
+    "Pool": {
+        "Image_Metadata": {
+            "file_name": "pool_001.webp",
+            "analysis_timestamp": "2025-08-25T23:48:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Large stationary pool on floor near victim's body."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "Pool",
+            "Confidence_Score": 0.9623,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Heavy trauma",
+            "Alternative_Weapons": [
+                "Blunt object, firearm exit wound"
+            ],
+            "Rationale": "Pooling indicates massive blood loss and stationary victim."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Ground",
+            "Height_Estimation": "Near body level",
+            "Surface_Interaction": "Radial spread depending on floor porosity"
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Stationary after impact",
+            "Secondary_Observation": "Edge smears may indicate later dragging",
+            "Interpretation": "Victim collapsed and remained immobile during major bleeding"
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Heavy trauma",
+            "Point_of_Impact": "Ground",
+            "Movement_Analysis": "Stationary after impact",
+            "Possible_Scenarios": [
+                "Victim collapsed from fatal injury, producing a pool of blood.",
+                "Minor edge smears suggest postmortem repositioning."
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Likely deceased at pooling point",
+            "Crime_Scene_Behavior": [
+                "Prolonged bleeding in one location",
+                "Possible drag marks around pool"
+            ],
+            "Potential_Evidence": [
+                "Footwear prints near pool",
+                "Secondary stains"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Critical",
+            "Implication": "High-volume blood loss; likely fatal"
+        },
+        "Extended_Forensic_Narrative": "Pooling stains indicate prolonged stationary bleeding, often from severe trauma. Radial edges may show later body movement."
+    },
+    "Swipe": {
+        "Image_Metadata": {
+            "file_name": "swipe_001.webp",
+            "analysis_timestamp": "2025-08-25T23:49:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Directional smear across floor indicating movement."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "Swipe",
+            "Confidence_Score": 0.9344,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Blunt force",
+            "Alternative_Weapons": [
+                "Weapon or body contact with blood"
+            ],
+            "Rationale": "Swipes occur when blood is transferred by movement."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Wall/Surface",
+            "Height_Estimation": "Low to mid-surface",
+            "Surface_Interaction": "Directional smear; blood thins along motion path"
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Movement after impact",
+            "Secondary_Observation": "Uneven distribution indicates shifting",
+            "Interpretation": "Victim or assailant moved blood-covered surface."
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Blunt force",
+            "Point_of_Impact": "Wall/Surface",
+            "Movement_Analysis": "Movement after impact",
+            "Possible_Scenarios": [
+                "Body or weapon dragged across surface after initial bleeding.",
+                "Directionality shows path of movement."
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Mobile or recently moved",
+            "Crime_Scene_Behavior": [
+                "Dynamic scene, possible struggle"
+            ],
+            "Potential_Evidence": [
+                "Fingerprint in smear",
+                "Clothing pattern in streak"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Moderate to Severe",
+            "Implication": "Active scene interaction"
+        },
+        "Extended_Forensic_Narrative": "Swipes reflect blood transferred by movement across surfaces, indicating interaction or relocation post-bleeding."
+    },
+    "Wipe": {
+        "Image_Metadata": {
+            "file_name": "wipe_001.webp",
+            "analysis_timestamp": "2025-08-25T23:50:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Smeared blood on countertop consistent with attempted cleaning."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "Wipe",
+            "Confidence_Score": 0.9299,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Unknown",
+            "Alternative_Weapons": [
+                "Hand, cloth, post-incident cleaning"
+            ],
+            "Rationale": "Wipes result from post-event manipulation."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Unknown",
+            "Height_Estimation": "Countertop/surface level",
+            "Surface_Interaction": "Smear interrupts original stain edges"
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Post-incident cleaning attempt",
+            "Secondary_Observation": "Smear direction visible",
+            "Interpretation": "Tampering or cleanup occurred after bleeding"
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Unknown",
+            "Point_of_Impact": "Unknown",
+            "Movement_Analysis": "Post-incident cleaning attempt",
+            "Possible_Scenarios": [
+                "Perpetrator wiped blood to conceal evidence.",
+                "Movement altered original stain patterns."
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Blood already deposited before cleaning attempt",
+            "Crime_Scene_Behavior": [
+                "Tampering detected",
+                "Original pattern altered"
+            ],
+            "Potential_Evidence": [
+                "Fiber traces",
+                "Direction of smear"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "High",
+            "Implication": "Evidence manipulation"
+        },
+        "Extended_Forensic_Narrative": "Wipe stains occur when an object passes through existing blood, altering its shape. Indicates post-crime activity to remove evidence."
+    },
+    "HighSpatter": {
+        "Image_Metadata": {
+            "file_name": "highspatter_001.webp",
+            "analysis_timestamp": "2025-08-25T23:51:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Fine mist-like stains across wall and ceiling."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "HighSpatter",
+            "Confidence_Score": 0.9689,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Gunshot",
+            "Alternative_Weapons": [
+                "Explosive impact"
+            ],
+            "Rationale": "High-velocity, fine droplets consistent with ballistic trauma."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Wall/Surface",
+            "Height_Estimation": "Torso/head level",
+            "Surface_Interaction": "Fine droplets form misty pattern"
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Minimal movement",
+            "Secondary_Observation": "Victim stationary during high-velocity expulsion",
+            "Interpretation": "Blood spread rapidly upon impact"
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Gunshot",
+            "Point_of_Impact": "Wall/Surface",
+            "Movement_Analysis": "Minimal",
+            "Possible_Scenarios": [
+                "Victim shot, generating fine spatter",
+                "Positioning indicates close-range firearm use"
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Fatal or incapacitating trauma",
+            "Crime_Scene_Behavior": [
+                "Spatter indicates shooter location",
+                "Trajectory analysis"
+            ],
+            "Potential_Evidence": [
+                "Bullet matching trajectory",
+                "Back spatter"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Critical",
+            "Implication": "High-velocity gunshot trauma"
+        },
+        "Extended_Forensic_Narrative": "High spatter occurs with blood expelled at high speed, forming fine droplets across surfaces. Useful for reconstructing shooter position and bullet trajectory."
+    },
+    "MediumSpatter": {
+        "Image_Metadata": {
+            "file_name": "mediumspatter_001.webp",
+            "analysis_timestamp": "2025-08-25T23:52:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Moderate-sized spatters across wall and floor."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "MediumSpatter",
+            "Confidence_Score": 0.9527,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Blunt force",
+            "Alternative_Weapons": [
+                "Bat, hammer"
+            ],
+            "Rationale": "Medium-velocity trauma generates moderate-sized droplets."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Torso/Head",
+            "Height_Estimation": "Torso/head level",
+            "Surface_Interaction": "Droplets dispersed but visible directionally"
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Likely moved",
+            "Secondary_Observation": "Directional orientation suggests body shift",
+            "Interpretation": "Victim or assailant movement during spatter formation"
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Blunt force",
+            "Point_of_Impact": "Torso/Head",
+            "Movement_Analysis": "Likely moved",
+            "Possible_Scenarios": [
+                "Victim struck and moved slightly",
+                "Medium spatter shows moderate force impact"
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Incapacitated but not fully stationary",
+            "Crime_Scene_Behavior": [
+                "Spatter distribution shows movement",
+                "Force applied by blunt object"
+            ],
+            "Potential_Evidence": [
+                "Trajectory direction",
+                "Blood volume analysis"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Severe",
+            "Implication": "Blunt trauma with victim movement"
+        },
+        "Extended_Forensic_Narrative": "Medium spatter results from moderate-velocity force applied to a bleeding victim. Droplets indicate both impact force and slight movement during deposition."
+    },
+    "LowSpatter": {
+        "Image_Metadata": {
+            "file_name": "lowspatter_001.webp",
+            "analysis_timestamp": "2025-08-25T23:53:00Z",
+            "model_used": "bloodstain_classifier_v2.keras",
+            "input_resolution": "512x512",
+            "capture_context": "Small, low-velocity droplets near impact site."
+        },
+        "Prediction": {
+            "Bloodstain_Type": "LowSpatter",
+            "Confidence_Score": 0.9413,
+            "Confidence_Level": "High"
+        },
+        "Weapon_Details": {
+            "Primary_Weapon_Type": "Blunt force",
+            "Alternative_Weapons": [
+                "Fall, strike with light object"
+            ],
+            "Rationale": "Low-velocity trauma produces limited droplet projection."
+        },
+        "Impact_Details": {
+            "Point_of_Impact": "Ground",
+            "Height_Estimation": "Floor or low level",
+            "Surface_Interaction": "Droplets remain close to source with minimal spread"
+        },
+        "Movement_Details": {
+            "Primary_Observation": "Limited movement",
+            "Secondary_Observation": "Droplet distribution indicates minor shifts",
+            "Interpretation": "Victim or object did not move significantly"
+        },
+        "Forensic_Interpretation": {
+            "Weapon_Type": "Blunt force",
+            "Point_of_Impact": "Ground",
+            "Movement_Analysis": "Limited movement",
+            "Possible_Scenarios": [
+                "Victim struck lightly or fell, producing low spatter",
+                "Minimal movement after impact"
+            ]
+        },
+        "Scene_Reconstruction_Insights": {
+            "Victim_Condition": "Likely upright then fell",
+            "Crime_Scene_Behavior": [
+                "Low-velocity spatter near source",
+                "Little displacement"
+            ],
+            "Potential_Evidence": [
+                "Directionality of small droplets",
+                "Proximity to blunt impact"
+            ]
+        },
+        "Risk_Assessment": {
+            "Severity": "Moderate",
+            "Implication": "Blunt trauma with minimal spread"
+        },
+        "Extended_Forensic_Narrative": "Low spatter occurs when blood exits body at low velocity. Droplets remain near the impact site and indicate minor movement."
+    }
+}

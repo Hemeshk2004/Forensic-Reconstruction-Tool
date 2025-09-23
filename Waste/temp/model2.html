@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bloodstain Classification System</title>
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px; margin: 0 auto;
+      background: white; border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .header {
+      background: #2c3e50; color: white;
+      padding: 30px; text-align: center;
+    }
+    .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+    .header p { font-size: 1.2em; opacity: 0.8; }
+    .main-content {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 30px; padding: 30px;
+    }
+    .upload-section {
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .upload-area {
+      border: 3px dashed #3498db; border-radius: 15px;
+      padding: 40px; text-align: center;
+      background: #ecf0f1; cursor: pointer;
+      transition: all 0.3s ease; width: 100%; max-width: 400px;
+    }
+    .upload-area:hover { border-color: #2980b9; background: #d5dbdb; }
+    .upload-area.dragover { border-color: #e74c3c; background: #fadbd8; }
+    .upload-icon { font-size: 3em; color: #3498db; margin-bottom: 20px; }
+    .upload-text { font-size: 1.2em; color: #34495e; margin-bottom: 15px; }
+    .file-input { display: none; }
+    .btn {
+      background: #3498db; color: white; padding: 12px 30px;
+      border: none; border-radius: 25px; cursor: pointer;
+      font-size: 1.1em; transition: background 0.3s ease;
+    }
+    .btn:hover { background: #2980b9; }
+    .btn:disabled { background: #bdc3c7; cursor: not-allowed; }
+    .image-preview { margin-top: 20px; text-align: center; }
+    .preview-img {
+      max-width: 100%; max-height: 300px;
+      border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .results-section {
+      background: #f8f9fa; border-radius: 15px;
+      padding: 20px; min-height: 500px;
+    }
+    .results-title {
+      font-size: 1.8em; color: #2c3e50;
+      margin-bottom: 20px; text-align: center;
+    }
+    .result-item {
+      background: white; border-left: 4px solid #3498db;
+      padding: 15px; margin-bottom: 15px;
+      border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .result-label { font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
+    .result-value { color: #34495e; line-height: 1.4; }
+    .confidence-bar {
+      width: 100%; height: 10px; background: #ecf0f1;
+      border-radius: 5px; overflow: hidden; margin-top: 10px;
+    }
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e74c3c 0%, #f39c12 50%, #27ae60 100%);
+      transition: width 0.5s ease;
+    }
+    .loading { display: none; text-align: center; padding: 20px; }
+    .spinner {
+      border: 4px solid #f3f3f3; border-top: 4px solid #3498db;
+      border-radius: 50%; width: 40px; height: 40px;
+      animation: spin 1s linear infinite; margin: 0 auto 20px;
+    }
+    @keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+    .error {
+      background: #e74c3c; color: white; padding: 15px;
+      border-radius: 5px; margin: 15px 0; display: none;
+    }
+    @media (max-width:768px) { .main-content{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔬 Bloodstain Classification System</h1>
+      <p>Advanced Forensic Analysis Tool</p>
+    </div>
+    <div class="main-content">
+      <!-- Upload Section -->
+      <div class="upload-section">
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">📁</div>
+          <div class="upload-text">Drop bloodstain image here or click to upload</div>
+          <button class="btn" onclick="document.getElementById('fileInput').click()">Choose File</button>
+          <input type="file" id="fileInput" class="file-input" accept="image/*">
+        </div>
+        <div class="image-preview" id="imagePreview"></div>
+        <button class="btn" id="analyzeBtn" onclick="analyzeImage()" disabled>🔍 Analyze Bloodstain</button>
+        <div class="error" id="errorMsg"></div>
+      </div>
+      <!-- Results Section -->
+      <div class="results-section">
+        <h2 class="results-title">Analysis Results</h2>
+        <div class="loading" id="loadingDiv">
+          <div class="spinner"></div>
+          <p>Analyzing bloodstain pattern...</p>
+        </div>
+        <div id="resultsDiv">
+          <p style="text-align:center;color:#7f8c8d;margin-top:50px;">Upload an image to begin analysis</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let uploadedFile = null;
+
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // Drag & drop
+    uploadArea.addEventListener('dragover', (e)=>{ e.preventDefault(); uploadArea.classList.add('dragover'); });
+    uploadArea.addEventListener('dragleave', ()=> uploadArea.classList.remove('dragover'));
+    uploadArea.addEventListener('drop', (e)=>{
+      e.preventDefault(); uploadArea.classList.remove('dragover');
+      if(e.dataTransfer.files.length>0) handleFile(e.dataTransfer.files[0]);
+    });
+    uploadArea.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change',(e)=>{ if(e.target.files.length>0) handleFile(e.target.files[0]); });
+
+    function handleFile(file){
+      if(!file.type.startsWith('image/')) return showError('Please select a valid image file.');
+      if(file.size > 10*1024*1024) return showError('File size must be less than 10MB.');
+      uploadedFile = file;
+      const reader=new FileReader();
+      reader.onload=(e)=>{
+        imagePreview.innerHTML=`<img src="${e.target.result}" class="preview-img"><p style="margin-top:10px;color:#7f8c8d;">${file.name}</p>`;
+        analyzeBtn.disabled=false;
+      };
+      reader.readAsDataURL(file);
+      hideError();
+    }
+    function showError(msg){ errorMsg.textContent=msg; errorMsg.style.display='block'; }
+    function hideError(){ errorMsg.style.display='none'; }
+
+    async function analyzeImage(){
+      if(!uploadedFile) return showError('Please upload an image first.');
+      const loadingDiv=document.getElementById('loadingDiv');
+      const resultsDiv=document.getElementById('resultsDiv');
+      loadingDiv.style.display='block'; resultsDiv.innerHTML=''; analyzeBtn.disabled=true;
+      const formData=new FormData(); formData.append('image',uploadedFile);
+      try{
+        const response=await fetch('/predict',{method:'POST',body:formData});
+        if(!response.ok) throw new Error('Analysis failed. Please try again.');
+        const result=await response.json();
+        displayResults(result);
+      }catch(err){ showError(err.message); }
+      finally{ loadingDiv.style.display='none'; analyzeBtn.disabled=false; }
+    }
+
+    function displayResults(result){
+      const resultsDiv=document.getElementById('resultsDiv');
+      resultsDiv.innerHTML="";
+
+      // Prediction
+      const confPercent=Math.round(result.Prediction.Confidence_Score*100);
+      resultsDiv.innerHTML+=`
+        <div class="result-item">
+          <div class="result-label">🩸 Bloodstain Type</div>
+          <div class="result-value">${result.Prediction.Bloodstain_Type}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">📊 Confidence Level</div>
+          <div class="result-value">${result.Prediction.Confidence_Level}</div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:${confPercent}%"></div></div>
+          <div style="text-align:right;color:#7f8c8d;font-size:0.9em">${confPercent}%</div>
+        </div>
+      `;
+
+      // Weapon Details
+      resultsDiv.innerHTML+=`
+        <div class="result-item">
+          <div class="result-label">⚔️ Weapon Analysis</div>
+          <div class="result-value">
+            <strong>Primary:</strong> ${result.Weapon_Details.Primary_Weapon_Type}<br>
+            <strong>Alternatives:</strong> ${result.Weapon_Details.Alternative_Weapons.join(", ")}<br>
+            <strong>Rationale:</strong> ${result.Weapon_Details.Rationale}
+          </div>
+        </div>
+      `;
+
+      // Impact Details
+      resultsDiv.innerHTML+=`
+        <div class="result-item">
+          <div class="result-label">🎯 Impact Details</div>
+          <div class="result-value">
+            <strong>Point of Impact:</strong> ${result.Impact_Details.Point_of_Impact}<br>
+            <strong>Height Estimation:</strong> ${result.Impact_Details.Height_Estimation}<br>
+            <strong>Surface Interaction:</strong> ${result.Impact_Details.Surface_Interaction}
+          </div>
+        </div>
+      `;
+
+      // Movement
+      if(result.Movement_Details){
+        resultsDiv.innerHTML+=`
+          <div class="result-item">
+            <div class="result-label">🚶 Movement Analysis</div>
+            <div class="result-value">
+              <strong>Primary:</strong> ${result.Movement_Details.Primary_Observation}<br>
+              <strong>Secondary:</strong> ${result.Movement_Details.Secondary_Observation}<br>
+              <strong>Interpretation:</strong> ${result.Movement_Details.Interpretation}
+            </div>
+          </div>
+        `;
+      }
+
+      // Risk Assessment
+      resultsDiv.innerHTML+=`
+        <div class="result-item">
+          <div class="result-label">⚠️ Risk Assessment</div>
+          <div class="result-value">
+            <strong>Severity:</strong> ${result.Risk_Assessment.Severity}<br>
+            <strong>Implication:</strong> ${result.Risk_Assessment.Implication}
+          </div>
+        </div>
+      `;
+
+      // Extended Narrative
+      if(result.Extended_Analysis){
+        resultsDiv.innerHTML+=`
+          <div class="result-item">
+            <div class="result-label">📖 Extended Narrative</div>
+            <div class="result-value">${result.Extended_Analysis.Extended_Forensic_Narrative}</div>
+          </div>
+        `;
+      }
+
+      // Scene Insights
+      if(result.Scene_Reconstruction_Insights){
+        resultsDiv.innerHTML+=`
+          <div class="result-item">
+            <div class="result-label">🧩 Scene Reconstruction</div>
+            <div class="result-value">
+              <strong>Behavior:</strong> ${result.Scene_Reconstruction_Insights.Crime_Scene_Behavior.join(", ")}<br>
+              <strong>Evidence:</strong> ${result.Scene_Reconstruction_Insights.Potential_Evidence.join(", ")}<br>
+              <strong>Victim Condition:</strong> ${result.Scene_Reconstruction_Insights.Victim_Condition}
+            </div>
+          </div>
+        `;
+      }
+
+      // Metadata
+      if(result.Image_Metadata){
+        resultsDiv.innerHTML+=`
+          <div class="result-item">
+            <div class="result-label">🗂 Metadata</div>
+            <div class="result-value">
+              <strong>File:</strong> ${result.Image_Metadata.file_name}<br>
+              <strong>Resolution:</strong> ${result.Image_Metadata.input_resolution}<br>
+              <strong>Model:</strong> ${result.Image_Metadata.model_used}<br>
+              <strong>Timestamp:</strong> ${result.Image_Metadata.analysis_timestamp}<br>
+              <strong>Context:</strong> ${result.Image_Metadata.capture_context}
+            </div>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
